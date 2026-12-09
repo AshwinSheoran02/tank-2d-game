@@ -719,7 +719,7 @@ function drawFlood(){
 const mm=$('mm'),mc=mm.getContext('2d');
 function drawMini(){
  const show=game&&!game.demo&&game.useMM;mm.style.display=show?'block':'none';if(!show)return;const tp=Math.round($('hud').getBoundingClientRect().bottom+6)+'px';if(mm.style.top!==tp)mm.style.top=tp;
- const w=mm.width,h=mm.height,sx=w/W,top=-120,sy=h/(H-top);mc.clearRect(0,0,w,h);
+ let gmn=H,gmx=0;for(let x=0;x<=W;x+=10){gmn=Math.min(gmn,disp[x]);gmx=Math.max(gmx,disp[x])}const w=mm.width,h=mm.height,sx=w/W,bt=Math.min(H,gmx+40),top=gmn-Math.max(380,(gmx-gmn)*2.2),sy=h/(bt-top);mc.clearRect(0,0,w,h);
  mc.beginPath();mc.moveTo(0,h);for(let x=0;x<=W;x+=10)mc.lineTo(x*sx,(disp[x]-top)*sy);mc.lineTo(w,h);mc.closePath();mc.fillStyle=rgba(theme.top,.55);mc.fill();
  if(flood<H){mc.fillStyle=theme.lava?'rgba(255,120,40,.7)':'rgba(90,170,240,.6)';mc.fillRect(0,(flood-top)*sy,w,h)}
  mc.strokeStyle='rgba(255,255,255,.7)';mc.lineWidth=dpr;mc.strokeRect(camX*sx,dpr,visW*sx,h-2*dpr);
@@ -742,9 +742,9 @@ function layout(){
  LY={bar,hud,mmH,portrait};$('joy').style.bottom=(bar+8)+'px';fitView(1,true);
 }
 function fitView(dt,snap){
- let mn=H,mx=0;for(let x=0;x<=W;x+=8){const y=disp[x];if(y<mn)mn=y;if(y>mx)mx=y}
- for(const p of players)if(p.alive){mn=Math.min(mn,p.y-40);mx=Math.max(mx,p.y)}
- const top=mn-210,bot=Math.min(BED+20,mx+70),{bar,hud,mmH,portrait}=LY;
+ const part=visW<W*.98,x0=part?Math.max(0,camX-80|0):0,x1=part?Math.min(W,camX+visW+80|0):W;let mn=H,mx=0;for(let x=x0;x<=x1;x+=6){const y=disp[x];if(y<mn)mn=y;if(y>mx)mx=y}
+ for(const p of players)if(p.alive&&p.x>=x0&&p.x<=x1){mn=Math.min(mn,p.y-40);mx=Math.max(mx,p.y)}
+ const top=mn-210,bot=Math.min(BED+20,mx+55),{bar,hud,mmH,portrait}=LY;
  const st=Math.min(portrait?sw/(W*.34):sw/W,(sh-bar-hud-mmH)/(bot-top)),ot=sh-bar-bot*st,k=snap?1:Math.min(1,dt*2);
  const ns=scale+(st-scale)*k,no=offY+(ot-offY)*k;if(Math.abs(no-offY)>.5||Math.abs(ns-scale)>.0005)skyG=null;
  scale=ns;offY=no;visW=sw/scale;
