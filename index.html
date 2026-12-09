@@ -719,13 +719,17 @@ function drawFlood(){
 const mm=$('mm'),mc=mm.getContext('2d');
 function drawMini(){
  const show=game&&!game.demo&&game.useMM;mm.style.display=show?'block':'none';if(!show)return;const tp=Math.round($('hud').getBoundingClientRect().bottom+6)+'px';if(mm.style.top!==tp)mm.style.top=tp;
- const w=mm.width,h=mm.height,sx=w/W,top=150,sy=h/(H-top);mc.clearRect(0,0,w,h);
+ const w=mm.width,h=mm.height,sx=w/W,top=-120,sy=h/(H-top);mc.clearRect(0,0,w,h);
  mc.beginPath();mc.moveTo(0,h);for(let x=0;x<=W;x+=10)mc.lineTo(x*sx,(disp[x]-top)*sy);mc.lineTo(w,h);mc.closePath();mc.fillStyle=rgba(theme.top,.55);mc.fill();
  if(flood<H){mc.fillStyle=theme.lava?'rgba(255,120,40,.7)':'rgba(90,170,240,.6)';mc.fillRect(0,(flood-top)*sy,w,h)}
  mc.strokeStyle='rgba(255,255,255,.7)';mc.lineWidth=dpr;mc.strokeRect(camX*sx,dpr,visW*sx,h-2*dpr);
  mc.fillStyle='#ffd43b';for(const c of crates)mc.fillRect(c.x*sx-2*dpr,(c.y-top)*sy-2*dpr,4*dpr,4*dpr);
  mc.fillStyle='#ff6b6b';for(const b of barrels)mc.fillRect(b.x*sx-1.5*dpr,(b.y-top)*sy-4*dpr,3*dpr,4*dpr);
  for(const p of players){if(!p.alive)continue;const x=p.x*sx,y=(p.y-top)*sy-3*dpr;mc.fillStyle=p.col;mc.beginPath();mc.arc(x,y,(p===cur()?5:4)*dpr,0,7);mc.fill();mc.strokeStyle='#fff';mc.lineWidth=1.2*dpr;mc.stroke()}
+ if(game.state==='aim'&&!cur().cpu){const p=cur(),w=WEAP[p.wsel],rail=w.id==='rail',pv=pivot(p),an=p.ang*D2R,sp=rail?1700:p.pow*SPD;let x=pv.x+Math.cos(an)*35,y=pv.y-Math.sin(an)*35,vx=Math.cos(an)*sp,vy=-Math.sin(an)*sp;const N=(rail?40:100)*(1+pk(p,'sight'));
+  mc.strokeStyle=p.col;mc.lineWidth=2*dpr;mc.lineCap='round';mc.beginPath();mc.moveTo(x*sx,Math.max(1,(y-top)*sy));let lx=x,ly=y,px=x,py=y;
+  for(let i=1;i<=N;i++){if(!rail)vy+=G*DT;x+=vx*DT;y+=vy*DT;if(x<0||x>W||y>=ground[x|0]||y>=flood)break;px=lx;py=ly;lx=x;ly=y;if(i%3===0)mc.lineTo(x*sx,Math.max(1,(y-top)*sy))}
+  mc.stroke();const ax=lx*sx,ay=Math.max(1,(ly-top)*sy),aa=Math.atan2((ly-py)*sy,(lx-px)*sx),hs=5*dpr;mc.fillStyle=p.col;mc.beginPath();mc.moveTo(ax+Math.cos(aa)*hs,ay+Math.sin(aa)*hs);mc.lineTo(ax+Math.cos(aa+2.5)*hs,ay+Math.sin(aa+2.5)*hs);mc.lineTo(ax+Math.cos(aa-2.5)*hs,ay+Math.sin(aa-2.5)*hs);mc.closePath();mc.fill()}
  mc.fillStyle='#fff';for(const o of projs){mc.beginPath();mc.arc(o.x*sx,Math.max(2,(o.y-top)*sy),2*dpr,0,7);mc.fill()}
 }
 function slowmo(x,y,t,z,hold){if(game.demo)return;ts=Math.min(ts,t);zx=x;zy=y;zoomT=z;zoomHold=hold}
