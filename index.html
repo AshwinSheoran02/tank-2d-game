@@ -58,6 +58,7 @@ button{font:inherit;color:inherit;cursor:pointer}
     <div class="wind"><span>Wind</span><div class="wt"><i id="warr"></i></div><b id="wl">0</b></div>
     <div class="tb">
       <button class="ib" id="bSnd" aria-label="Sound"><svg viewBox="0 0 24 24"><path id="sndP" d="M4 9h4l5-4v14l-5-4H4zM16 8.5a5 5 0 0 1 0 7M18.5 6a8.5 8.5 0 0 1 0 12" stroke="#fff" stroke-width="2" fill="#fff"/></svg></button>
+      <button class="ib fsb" id="bFs" aria-label="Full screen"><svg viewBox="0 0 24 24"><path d="M4 9V4h5M15 4h5v5M20 15v5h-5M9 20H4v-5" stroke="#fff" stroke-width="2.4" fill="none" stroke-linecap="round" stroke-linejoin="round"/></svg></button>
       <button class="ib" id="bMenu" aria-label="Pause"><svg viewBox="0 0 24 24"><rect x="6" y="5" width="4" height="14" rx="1"/><rect x="14" y="5" width="4" height="14" rx="1"/></svg></button>
     </div>
   </div>
@@ -88,7 +89,7 @@ button{font:inherit;color:inherit;cursor:pointer}
 .fire{display:flex;flex-direction:column;align-items:center;justify-content:center;line-height:1}.fire small{font:600 13px Rajdhani,sans-serif;opacity:.9;margin-top:4px;letter-spacing:0}
 #mm{position:fixed;inset:auto;left:50%;transform:translateX(-50%);width:min(360px,calc(100vw - 24px));height:48px;border-radius:10px;background:rgba(8,10,22,.6);border:1px solid rgba(255,255,255,.16);pointer-events:none;display:none}
 .pk{display:grid;grid-template-columns:1fr;gap:10px;margin-top:6px}.pkc{display:flex;flex-direction:column;gap:4px;text-align:left;padding:14px 16px;border-radius:14px;border:1px solid rgba(255,255,255,.16);background:linear-gradient(180deg,rgba(255,255,255,.1),rgba(255,255,255,.03))}.pkc b{font-family:'Russo One',sans-serif;font-weight:400;font-size:19px;color:#ffc078}.pkc span{font-size:16px;opacity:.85}.pkc:hover{border-color:#ffb36b}
-#joy{position:fixed;right:calc(18px + env(safe-area-inset-right));bottom:90px;width:124px;height:124px;border-radius:50%;display:none;touch-action:none;background:radial-gradient(circle,rgba(255,255,255,.06),rgba(255,255,255,.14) 70%,rgba(255,255,255,.22));border:2px solid rgba(255,255,255,.28);box-shadow:0 6px 24px rgba(0,0,0,.35);transition:opacity .2s}
+#joy{position:fixed;left:calc(18px + env(safe-area-inset-left));bottom:90px;width:124px;height:124px;border-radius:50%;display:none;touch-action:none;background:radial-gradient(circle,rgba(255,255,255,.06),rgba(255,255,255,.14) 70%,rgba(255,255,255,.22));border:2px solid rgba(255,255,255,.28);box-shadow:0 6px 24px rgba(0,0,0,.35);transition:opacity .2s}
 .touch #joy{display:block}.demo #joy{display:none!important}#joy.off{opacity:.25;pointer-events:none}
 #joyK{position:absolute;left:50%;top:50%;width:56px;height:56px;margin:-28px 0 0 -28px;border-radius:50%;background:radial-gradient(circle at 35% 30%,#ffd2b0,#ff7a45 45%,#b32a12);box-shadow:0 0 18px rgba(255,110,50,.6),0 3px 8px rgba(0,0,0,.4);pointer-events:none}
 #joy:not(.on){opacity:.7}#joy.off{opacity:.25}
@@ -96,6 +97,7 @@ button{font:inherit;color:inherit;cursor:pointer}
 #joy.on #joyK{box-shadow:0 0 28px rgba(255,140,60,.9)}
 .jl{position:absolute;left:50%;bottom:100%;transform:translateX(-50%);margin-bottom:6px;font-size:12px;line-height:1.15;text-align:center;white-space:nowrap;opacity:.8;text-shadow:0 1px 4px #000;pointer-events:none}
 #joy.on .jl{opacity:0}
+.nofs .fsb{display:none!important}
 .lnk{background:none;border:0;color:#ffc078;text-decoration:underline;font-size:14px;margin-top:6px;padding:4px}
 @media(max-height:480px){.b{height:40px}.sq{width:40px}#ctrl{padding:6px;gap:6px}.val b{font-size:17px}.fire{font-size:18px}.val small,.fuel span{font-size:12px}}
 </style>
@@ -143,6 +145,7 @@ h2{font-family:'Russo One',sans-serif;font-weight:400;font-size:clamp(24px,5vw,3
   <div id="rowR"><div class="lbl">Rounds</div><div class="seg" id="sR"><button data-v="1">1</button><button data-v="3">3</button><button data-v="5">5</button></div></div>
   <div id="rowC"><div class="lbl">Campaign</div><div class="ci" id="cInfo"></div><button class="lnk" id="cReset">Reset campaign progress</button></div>
   <button class="big" id="go">Play</button>
+  <button class="big alt fsb" id="mFs">Full screen</button>
   <div class="help">PC: A and D move, arrow keys aim, Q and E switch weapon, Space fires<br>Mouse or touchpad: point at where you want to shoot and click to fire. Further from your tank means more power<br>Phone: pull the joystick back like a slingshot to aim, let go to fire. Let it spring back to the middle to cancel</div>
 </div></div>
 <div id="over" class="ov"><div class="panel glass" style="text-align:center"><h2 id="oT"></h2><p class="sub" id="oS"></p><div id="oX"></div><button class="big" id="oA"></button><button class="big alt" id="oB"></button></div></div>
@@ -349,7 +352,7 @@ function land(p,gy){
 function move(p,dir,dt){
  const nx=clamp(p.x+dir*70*dt,14,W-14),o=players[1-p.i];
  if(o.alive&&Math.abs(nx-o.x)<40&&Math.abs(nx-o.x)<Math.abs(p.x-o.x))return;
- if(gAt(p.x)-gAt(nx)>70*dt*3.2)return;
+ if((gAt(p.x)-gAt(p.x+dir*8))/8>.95)return;
  p.x=nx;p.moving=.15;
  if(Math.random()<.35)parts.push({type:'dust',x:p.x-dir*20,y:p.y-2,vx:-dir*rnd(10,40),vy:rnd(-30,-8),life:.7,max:.7,size:rnd(6,11)});
 }
@@ -739,7 +742,7 @@ function layout(){
  const demo=document.body.classList.contains('demo'),bar=demo?0:$('ctrl').offsetHeight+16,hud=demo?0:$('hud').offsetHeight+16,portrait=sw<sh*.9;
  if(game)game.useMM=!demo&&portrait;const mmH=game&&game.useMM?56:0;
  if(mmH){mm.style.display='block';mm.style.top=($('hud').getBoundingClientRect().bottom+6)+'px';mm.width=Math.round(mm.clientWidth*dpr);mm.height=Math.round(mm.clientHeight*dpr)}
- LY={bar,hud,mmH,portrait};$('joy').style.bottom=(bar+8)+'px';fitView(1,true);
+ LY={bar,hud,mmH,portrait};joy._pos=null;fitView(1,true);
 }
 function fitView(dt,snap){
  const part=visW<W*.98,x0=part?Math.max(0,camX-80|0):0,x1=part?Math.min(W,camX+visW+80|0):W;let mn=H,mx=0;for(let x=x0;x<=x1;x+=6){const y=disp[x];if(y<mn)mn=y;if(y>mx)mx=y}
@@ -832,7 +835,12 @@ joy.addEventListener('pointerdown',e=>{e.preventDefault();initAudio();if(!canAct
 joy.addEventListener('pointermove',e=>{if(js&&e.pointerId===js.id&&canAct())joySet(e)});
 const joyEnd=(e,cancel)=>{if(!js||e.pointerId!==js.id)return;const L=js.L,JR=js.R||52;js=null;joy.classList.remove('on');joyK.style.transform='';if(!cancel&&canAct()){if(L>JR*.18)fire(cur());else toast('Pull back further to fire')}};
 joy.addEventListener('pointerup',e=>joyEnd(e));joy.addEventListener('pointercancel',e=>joyEnd(e,1));
-function joyUi(){const on=canAct();if(joy._on!==on){joy._on=on;joy.classList.toggle('off',!on)}}
+function joyUi(){const on=canAct();if(joy._on!==on){joy._on=on;joy.classList.toggle('off',!on)}
+ if(js||!game||game.demo||!document.body.classList.contains('touch'))return;
+ const sz=joy.offsetWidth||124,base=LY.bar+8,minL=18;let bottom=base,left=minL;
+ const p=cur();if(p){const[tx,ty]=toS(p.x,p.y-16),tl=tx-48,tr=tx+48,tt=ty-64,tb=ty+30,overlap=(L,B)=>{const jt=sh-B-sz,jb=sh-B,jl=L,jr=L+sz;return jl<tr&&jr>tl&&jt<tb&&jb>tt};
+  if(overlap(left,bottom)){const up=sh-(tt-14);const hudB=$('hud').getBoundingClientRect().bottom+(game.useMM?60:10);if(sh-up-sz>hudB+30)bottom=up;else left=Math.min(sw-sz-18,tr+16)}}
+ const k=Math.round(left)+','+Math.round(bottom);if(joy._pos!==k){joy._pos=k;joy.style.left=left+'px';joy.style.bottom=bottom+'px'}}
 function hold(id,flag,tap,instant){const b=$(id);let tm;const up=()=>{clearTimeout(tm);keys[flag]=false};
  b.addEventListener('pointerdown',e=>{e.preventDefault();initAudio();if(!canAct())return;if(tap)tap(cur());if(instant)keys[flag]=true;else tm=setTimeout(()=>{keys[flag]=true},260)});
  ['pointerup','pointerleave','pointercancel'].forEach(ev=>b.addEventListener(ev,up))}
@@ -845,6 +853,11 @@ $('wg').addEventListener('click',e=>{const b=e.target.closest('button');if(!b||b
 $('ws').addEventListener('click',e=>{if(e.target.id==='ws')$('ws').classList.remove('show')});
 $('bSnd').addEventListener('click',()=>{initAudio();muted=!muted;$('bSnd').style.opacity=muted?.45:1});
 $('bMenu').addEventListener('click',()=>pause());
+{const de=document.documentElement,req=de.requestFullscreen||de.webkitRequestFullscreen;if(!req)document.body.classList.add('nofs');
+ const isFs=()=>document.fullscreenElement||document.webkitFullscreenElement;
+ const tog=()=>{initAudio();try{if(isFs()){(document.exitFullscreen||document.webkitExitFullscreen).call(document)}else{const r=req.call(de);if(r&&r.catch)r.catch(()=>toast('Full screen is not allowed here'))}}catch(e){toast('Full screen is not allowed here')}};
+ $('bFs').addEventListener('click',tog);$('mFs').addEventListener('click',tog);
+ const upd=()=>{$('mFs').textContent=isFs()?'Exit full screen':'Full screen';setTimeout(resize,120)};document.addEventListener('fullscreenchange',upd);document.addEventListener('webkitfullscreenchange',upd)}
 
 /* ---------- menus ---------- */
 const sel={m:'cpu',d:1,r:3};
@@ -900,7 +913,7 @@ function frame(now){
 }
 addEventListener('resize',resize);
 resize();renderMenu();demo();requestAnimationFrame(frame);
-window.__vt={setTheme:i=>{theme=THEMES[i];genTexture();genWorld();layout()},get game(){return game},get players(){return players},fire:()=>fire(cur()),step};
+window.__vt={carve:(x,y,r)=>carve(x,y,r),setTheme:i=>{theme=THEMES[i];genTexture();genWorld();layout()},get game(){return game},get players(){return players},fire:()=>fire(cur()),step};
 }
 </script>
 </body>
